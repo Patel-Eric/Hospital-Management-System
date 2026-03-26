@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hospital Management — Priority Queue</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Hospital Management System</h1>
+        <p class="subtitle">Priority Queue · Min-Heap · Data Structures</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-val" id="s-waiting">0</div><div class="stat-lbl">waiting</div></div>
+        <div class="stat"><div class="stat-val" id="s-treating">0</div><div class="stat-lbl">treating</div></div>
+        <div class="stat"><div class="stat-val" id="s-discharged">0</div><div class="stat-lbl">discharged</div></div>
+        <div class="stat"><div class="stat-val" id="s-doctors">3</div><div class="stat-lbl">doctors</div></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showTab('admit')">Admit patient</button>
+    <button class="tab" onclick="showTab('queue')">Triage queue</button>
+    <button class="tab" onclick="showTab('heap')">Heap visualizer</button>
+    <button class="tab" onclick="showTab('doctors')">Doctors</button>
+    <button class="tab" onclick="showTab('discharged')">Discharged</button>
+  </nav>
+
+  <main>
+
+    <!-- ADMIT -->
+    <section id="tab-admit" class="panel active">
+      <div class="two-col">
+        <div class="card">
+          <div class="panel-lbl">New patient admission</div>
+          <div class="field-row">
+            <label>Name</label>
+            <input id="p-name" type="text" placeholder="Patient name"/>
+          </div>
+          <div class="field-row">
+            <label>Age</label>
+            <input id="p-age" type="number" value="30" min="1" max="110" style="width:70px"/>
+            <label style="margin-left:12px">Gender</label>
+            <select id="p-gender">
+              <option>M</option>
+              <option>F</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Condition</label>
+            <select id="p-cond">
+              <option>Cardiac Arrest</option>
+              <option>Stroke</option>
+              <option>Severe Trauma</option>
+              <option>High Fever</option>
+              <option>Fracture</option>
+              <option>Abdominal Pain</option>
+              <option>Minor Wound</option>
+              <option>Routine Checkup</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Priority</label>
+            <select id="p-pri">
+              <option value="1">P1 — Critical</option>
+              <option value="2">P2 — Urgent</option>
+              <option value="3" selected>P3 — Semi-urgent</option>
+              <option value="4">P4 — Non-urgent</option>
+              <option value="5">P5 — Routine</option>
+            </select>
+          </div>
+          <div class="field-row" style="margin-top:16px;gap:8px">
+            <button class="btn green" onclick="admitPatient()">Admit to queue</button>
+            <button class="btn" onclick="admitRandom()">Random admit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-lbl">Priority legend</div>
+          <div class="legend-list">
+            <div class="legend-row"><span class="badge p1">P1</span><span>Critical — immediate life threat</span></div>
+            <div class="legend-row"><span class="badge p2">P2</span><span>Urgent — serious condition</span></div>
+            <div class="legend-row"><span class="badge p3">P3</span><span>Semi-urgent — stable but needs care</span></div>
+            <div class="legend-row"><span class="badge p4">P4</span><span>Non-urgent — minor issues</span></div>
+            <div class="legend-row"><span class="badge p5">P5</span><span>Routine — checkup / follow-up</span></div>
+          </div>
+          <div class="panel-lbl" style="margin-top:14px">Activity log</div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEUE -->
+    <section id="tab-queue" class="panel">
+      <div class="ctrl">
+        <button class="btn green" onclick="treatNext()">Treat next (dequeue)</button>
+        <button class="btn blue"  onclick="admitRandom()">Admit random</button>
+        <button class="btn red"   onclick="clearQueue()">Clear queue</button>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="panel-lbl">Priority queue — min-heap order</div>
+          <div id="queue-list"></div>
+        </div>
+        <div class="card">
+          <div class="panel-lbl">Currently in treatment</div>
+          <div id="treating-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEAP -->
+    <section id="tab-heap" class="panel">
+      <div class="card">
+        <div class="panel-lbl">Min-heap tree — lower P = higher urgency = closer to root</div>
+        <div class="heap-wrap">
+          <canvas id="heap-canvas"></canvas>
+        </div>
+        <div class="heap-arr-row">
+          Heap array: <span id="heap-arr"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="panel-lbl">Heap operations log</div>
+        <div class="log" id="heap-log"></div>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section id="tab-doctors" class="panel">
+      <div class="ctrl">
+        <button class="btn green" onclick="addDoctor()">+ Add doctor</button>
+        <button class="btn red"   onclick="removeDoctor()">- Remove doctor</button>
+        <button class="btn"       onclick="treatNext()">Assign next patient</button>
+      </div>
+      <div id="doctor-list"></div>
+    </section>
+
+    <!-- DISCHARGED -->
+    <section id="tab-discharged" class="panel">
+      <div class="ctrl">
+        <button class="btn red" onclick="dischargedList=[];renderDischarged()">Clear records</button>
+      </div>
+      <div id="discharged-list"></div>
+    </section>
+
+  </main>
+
+  <script src="data.js"></script>
+  <script src="heap.js"></script>
+  <script src="patients.js"></script>
+  <script src="doctors.js"></script>
+  <script src="render.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
